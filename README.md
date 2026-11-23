@@ -1,0 +1,82 @@
+# Device Ping
+
+Malá aplikácia na zber údajov o batérii zariadení. Laravel v `backend/` registruje zariadenia podľa UUID, ukladá ich pingy a sprístupňuje posledný známy stav. React formulár vo `frontend/` odošle UUID a percento batérie a zobrazí výsledok požiadavky.
+
+Obe zadania používajú iný tvar požiadavky na uloženie pingu. Zariadenie môže poslať UUID v ceste na `/api/devices/{uuid}/ping`, formulár ho posiela v tele na `/api/ping`. Oba endpointy zapisujú do tej istej histórie.
+
+## Lokálne spustenie
+
+Odporúčané prostredie je PHP 8.2+ s rozšírením `pdo_sqlite`, Composer 2 a Node.js 22 LTS od verzie 22.12 s npm. Predvolená databáza SQLite sa ukladá do súboru. Na API a frontend použi dva terminály.
+
+### 1. Priprav a spusti API
+
+```sh
+git clone https://github.com/surzo18/device-ping.git
+cd device-ping/backend
+composer install
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate
+php artisan serve --host=127.0.0.1 --port=8000
+```
+
+Ak chceš použiť PostgreSQL, vytvor prázdnu databázu, zapni rozšírenie PHP `pdo_pgsql` a v `.env` pred migráciou nastav `DB_CONNECTION=pgsql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` a `DB_PASSWORD`.
+
+### 2. Zaregistruj prvé zariadenie
+
+V druhom termináli spusti nasledujúci príkaz. UUID potom môžeš používať pri každom ďalšom pingu.
+
+```sh
+curl -i http://127.0.0.1:8000/api/devices \
+  -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{"uuid":"550e8400-e29b-41d4-a716-446655440000","name":"Sensor 01"}'
+```
+
+API vráti stav `201` a vytvorené zariadenie. Pri opätovnej registrácii toho istého UUID vráti `422`.
+
+### 3. Spusti formulár a odošli ping
+
+Z koreňového adresára repozitára spusti frontend.
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+Zadaj UUID z registrácie a celé percento batérie od 0 do 100. Po kliknutí na **Send** sa počas odosielania tlačidlo zablokuje. Keď API ping uloží, uvidíš **Data sent successfully**. Vite preposiela požiadavky na `/api` na `http://127.0.0.1:8000`. [Otvoriť lokálny formulár](http://127.0.0.1:5173)
+
+Uloženú hodnotu a čas posledného pingu skontroluješ aj priamo v API.
+
+```sh
+curl -sS http://127.0.0.1:8000/api/devices/550e8400-e29b-41d4-a716-446655440000
+```
+
+## API
+
+| Metóda a cesta | Vstup | Úspešná odpoveď |
+| --- | --- | --- |
+| `POST /api/devices` | `uuid`, `name` | `201` s `id`, `uuid`, `name` |
+| `POST /api/devices/{uuid}/ping` | `battery_percent` | `200` s `{"status":"ok"}` |
+| `POST /api/ping` | `uuid`, `battery_percent` | `200` s `{"status":"ok"}` |
+| `GET /api/devices/{uuid}` | UUID v ceste | `200` s `uuid`, `name`, `last_ping`, `last_battery_percent` |
+| `GET /api/devices` | – | `200` s poľom zariadení obsahujúcich `uuid`, `name`, `last_battery_percent` |
+
+Pred prvým pingom majú `last_ping` a `last_battery_percent` hodnotu `null`. Čas je v UTC. Neznáme zariadenie pri čítaní detailu alebo ukladaní pingu vráti `404`. Pri neplatných vstupných údajoch API vráti `422` s chybami podľa polí. API je prístupné bez prihlásenia.
+
+## Testy a zostavenie
+
+Každú skupinu príkazov spusti z koreňa repozitára. Laravel Feature testy používajú samostatnú databázu SQLite v pamäti.
+
+```sh
+cd backend
+php artisan test
+```
+
+```sh
+cd frontend
+npm test
+npm run build
+```
