@@ -1,0 +1,49 @@
+# Device telemetry
+
+## Purpose
+
+Jeden lokálne spustiteľný repozitár obsahuje Laravel REST API v `backend/` a samostatnú React aplikáciu vo `frontend/`. Formulár používa to isté úložisko pingov ako zariadenia volajúce API priamo.
+
+## Requirements
+
+### Requirement: Evidencia zariadení
+
+API MUST použiť Laravel 11 alebo novší, Eloquent modely, migrácie, FormRequest validácie a API Resource triedy. Jedno zariadenie má unikátne UUID, názov, čas vytvorenia a úpravy. Jeden ping patrí zariadeniu a obsahuje celé percento batérie a čas vytvorenia. API je prístupné bez prihlásenia.
+
+#### Scenario: Registrácia a prázdna história
+
+- **WHEN** klient pošle jedinečné platné `uuid` a `name` na `POST /api/devices`
+- **THEN** dostane HTTP 201 s `id`, `uuid`, `name`. `GET /api/devices/{uuid}` vráti `uuid`, `name`, `last_ping` a `last_battery_percent`. Pred prvým pingom majú obidve posledné hodnoty hodnotu `null`.
+
+#### Scenario: Zápis a čítanie pingu
+
+- **WHEN** klient pošle celé `battery_percent` od 0 do 100 na `POST /api/devices/{uuid}/ping` alebo pošle `uuid` a `battery_percent` na `POST /api/ping`
+- **THEN** oba endpointy uložia ping rovnakým spôsobom a vrátia HTTP 200 s `{"status":"ok"}`. Detail vráti čas posledného pingu v UTC a stav batérie. `GET /api/devices` vráti pole objektov s `uuid`, `name`, `last_battery_percent`. Odpovede nemajú obálku `data`.
+
+#### Scenario: Neplatná požiadavka
+
+- **WHEN** klient pošle neplatné polia, duplicitné UUID pri registrácii alebo pošle inak platný ping pre neznáme zariadenie
+- **THEN** chybný vstup alebo duplicita vrátia HTTP 422. Platné neznáme UUID v detaile alebo pri pingu vráti HTTP 404.
+
+### Requirement: Odoslanie z formulára
+
+Samostatná React aplikácia MUST mať funkčné komponenty, `useState`, textové pole pre UUID, číselné pole pre batériu a tlačidlo `Send`. Implementácia zahŕňa TypeScript, osobitnú funkciu pre `fetch`, komponent spätnej väzby a testy formulára.
+
+#### Scenario: Platné odoslanie
+
+- **WHEN** používateľ vyplní neprázdne UUID a celé percento v rozsahu 0 až 100 a stlačí `Send`
+- **THEN** formulár pošle JSON na `POST /api/ping`, ukáže priebeh odosielania a po úspechu presný text `Data sent successfully`.
+
+#### Scenario: Chyba alebo neúplný vstup
+
+- **WHEN** údaje chýbajú, batéria je neplatná alebo API či sieť vráti chybu
+- **THEN** aplikácia zobrazí chybovú správu. Pri lokálne neplatnom vstupe žiadny request neodošle. Po chybe môže používateľ odoslanie zopakovať.
+
+### Requirement: Reprodukovateľné spustenie
+
+README MUST uvádzať inštaláciu závislostí, prípravu `.env` a databázy, migrácie, spustenie oboch aplikácií, registráciu zariadenia na vyskúšanie formulára a príkazy na testy.
+
+#### Scenario: Overenie po inštalácii
+
+- **WHEN** vývojár spustí oba servery podľa README a zaregistruje zariadenie
+- **THEN** dokáže odoslať ping cez React a vidí výsledok v Laravel API. Laravel Feature testy pokrývajú aspoň registráciu, uloženie pingu, validáciu a detail. Frontend sa dá otestovať a zostaviť pre produkciu.
