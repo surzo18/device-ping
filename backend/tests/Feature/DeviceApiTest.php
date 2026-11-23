@@ -2,11 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Http\Requests\StoreDeviceRequest;
 use App\Models\Device;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 class DeviceApiTest extends TestCase
@@ -53,13 +53,9 @@ class DeviceApiTest extends TestCase
 
     public function test_a_uuid_claimed_after_validation_returns_the_same_duplicate_error(): void
     {
-        Device::creating(function (Device $device): void {
-            DB::table('devices')->insert([
-                'uuid' => $device->uuid,
-                'name' => 'First registration',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
+        // A competing registration wins after validation and before the service writes.
+        $this->app->afterResolving(StoreDeviceRequest::class, function (StoreDeviceRequest $request): void {
+            $this->createDevice($request->validated('uuid'), 'First registration');
         });
 
         $fields = ['uuid' => self::UUID, 'name' => 'Duplicate'];
