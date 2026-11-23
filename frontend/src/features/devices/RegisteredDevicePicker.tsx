@@ -92,7 +92,7 @@ function DeviceSearch({ disabled, onChoose }: Props) {
             {devices.map(device => (
               <li key={device.uuid}>
                 <button type="button" disabled={disabled} onClick={() => onChoose(device.uuid)}>
-                  <strong>{device.name}</strong>
+                  <strong>{device.name}</strong>{' '}
                   <span>{device.uuid}</span>
                 </button>
               </li>
