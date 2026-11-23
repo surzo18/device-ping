@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
-import { searchDevices, type DeviceSearchPage } from './api';
-
-type Lookup = { state: 'loading' | 'error' } | { state: 'ready'; page: DeviceSearchPage };
+import { useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { useDeviceSearch } from './useDeviceSearch';
+import './RegisteredDevicePicker.css';
 
 interface Props {
   disabled: boolean;
@@ -26,7 +25,7 @@ export function RegisteredDevicePicker({ disabled, onChoose }: Props) {
   }
 
   return (
-    <div className="device-picker" onKeyDown={handleEscape}>
+    <div onKeyDown={handleEscape}>
       <button
         type="button" ref={trigger} className="picker-toggle" disabled={disabled}
         onClick={() => setOpen(value => !value)} aria-expanded={open} aria-controls={open ? 'device-search-panel' : undefined}
@@ -39,37 +38,14 @@ export function RegisteredDevicePicker({ disabled, onChoose }: Props) {
 }
 
 function DeviceSearch({ disabled, onChoose }: Props) {
-  const [request, setRequest] = useState({ query: '', cursors: [] as string[], debounce: false });
-  const [lookup, setLookup] = useState<Lookup>({ state: 'loading' });
+  const search = useDeviceSearch();
+  const { query, devices, pageNumber } = search;
   const searchInput = useRef<HTMLInputElement>(null);
   const options = useRef<HTMLUListElement>(null);
-  const { query, cursors } = request;
-  const page = lookup.state === 'ready' ? lookup.page : null;
 
-  useEffect(() => {
-    const controller = new AbortController();
-    const timer = window.setTimeout(async () => {
-      try {
-        const result = await searchDevices(request.query, request.cursors.at(-1), controller.signal);
-        if (!controller.signal.aborted) setLookup({ state: 'ready', page: result });
-      } catch {
-        if (!controller.signal.aborted) setLookup({ state: 'error' });
-      }
-    }, request.debounce ? 250 : 0);
-    return () => {
-      window.clearTimeout(timer);
-      controller.abort();
-    };
-  }, [request]);
-
-  function load(query: string, cursors: string[], debounce = false) {
-    setLookup({ state: 'loading' });
-    setRequest({ query, cursors, debounce });
-  }
-
-  function changePage(event: MouseEvent<HTMLButtonElement>, nextCursors: string[]) {
+  function changePage(event: MouseEvent<HTMLButtonElement>, navigate: () => void) {
     if (event.detail === 0) searchInput.current?.focus();
-    load(query, nextCursors);
+    navigate();
   }
 
   function navigateResults(event: KeyboardEvent<HTMLDivElement>) {
@@ -95,25 +71,25 @@ function DeviceSearch({ disabled, onChoose }: Props) {
         <input
           id="device-search" type="search" ref={searchInput} autoFocus disabled={disabled}
           placeholder="Name or UUID" autoComplete="off" spellCheck={false} maxLength={255}
-          value={query} onChange={event => load(event.target.value, [], true)}
+          value={query} onChange={event => search.setQuery(event.target.value)}
         />
         {query && <button type="button" aria-label="Clear search" disabled={disabled} onClick={() => {
-          load('', []);
+          search.clearQuery();
           searchInput.current?.focus();
         }}>Clear</button>}
       </div>
-      {lookup.state === 'loading' && <p className="hint" role="status">Searching…</p>}
-      {lookup.state === 'error' && (
+      {search.status === 'loading' && <p className="hint" role="status">Searching…</p>}
+      {search.status === 'error' && (
         <div className="search-feedback">
           <p className="field-error" role="alert">Could not load devices. You can still enter a known UUID.</p>
-          <button type="button" disabled={disabled} onClick={() => load(query, cursors)}>Retry</button>
+          <button type="button" disabled={disabled} onClick={search.retry}>Retry</button>
         </div>
       )}
-      {page && (page.devices.length > 0 ? (
+      {search.status === 'ready' && (devices.length > 0 ? (
         <>
-          <p className="visually-hidden" role="status">Page {cursors.length + 1}, {page.devices.length} {page.devices.length === 1 ? 'device' : 'devices'}.</p>
+          <p className="visually-hidden" role="status">Page {pageNumber}, {devices.length} {devices.length === 1 ? 'device' : 'devices'}.</p>
           <ul className="device-options" aria-label="Registered devices" ref={options}>
-            {page.devices.map(device => (
+            {devices.map(device => (
               <li key={device.uuid}>
                 <button type="button" disabled={disabled} onClick={() => onChoose(device.uuid)}>
                   <strong>{device.name}</strong>
@@ -124,20 +100,20 @@ function DeviceSearch({ disabled, onChoose }: Props) {
           </ul>
         </>
       ) : (
-        <p className="hint" role="status">{query.trim() || cursors.length > 0
+        <p className="hint" role="status">{query.trim() || pageNumber > 1
           ? 'No matching devices. Try another name or UUID.'
           : <>No devices are registered. Run <code>php artisan db:seed</code> in <code>backend/</code> to add the demo device.</>}
         </p>
       ))}
-      {(cursors.length > 0 || page?.next_cursor) && (
+      {(pageNumber > 1 || search.hasNextPage) && (
         <nav className="picker-pages" aria-label="Device search pages">
-          <button type="button" disabled={disabled || cursors.length === 0} onClick={event => changePage(event, cursors.slice(0, -1))}>
+          <button type="button" disabled={disabled || pageNumber === 1} onClick={event => changePage(event, search.previousPage)}>
             Previous
           </button>
-          <span>Page {cursors.length + 1}</span>
-          <button type="button" disabled={disabled || !page?.next_cursor} onClick={event => {
-            if (page?.next_cursor) changePage(event, [...cursors, page.next_cursor]);
-          }}>Next</button>
+          <span>Page {pageNumber}</span>
+          <button type="button" disabled={disabled || !search.hasNextPage} onClick={event => changePage(event, search.nextPage)}>
+            Next
+          </button>
         </nav>
       )}
     </div>

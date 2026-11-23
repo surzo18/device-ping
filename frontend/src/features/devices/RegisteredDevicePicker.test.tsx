@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RegisteredDevicePicker } from './RegisteredDevicePicker';
-import type { RegisteredDevice } from './api';
+import type { RegisteredDevice } from './searchDevices';
 
 const fetchMock = vi.fn<typeof fetch>();
 const storage = { uuid: '550e8400-e29b-41d4-a716-446655440000', name: 'Storage' };

@@ -1,7 +1,8 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { sendPing } from './api';
+import { RegisteredDevicePicker } from '../devices/RegisteredDevicePicker';
 import { FormMessage, type Submission } from './FormMessage';
-import { RegisteredDevicePicker } from './RegisteredDevicePicker';
+import { sendPing } from './sendPing';
+import './PingForm.css';
 
 export function PingForm() {
   const [fields, setFields] = useState({ uuid: '', battery_percent: '' });
@@ -52,14 +53,14 @@ export function PingForm() {
   const batteryInvalid = showErrors && !validBattery;
 
   return (
-    <main>
+    <main className="ping-screen">
       <section className="panel" aria-labelledby="ping-title">
         <header className="panel-header">
           <h1 id="ping-title">Device ping</h1>
           <p>Report the battery level of a registered device.</p>
         </header>
 
-        <form onSubmit={handleSubmit} aria-labelledby="ping-title" noValidate>
+        <form className="ping-form" onSubmit={handleSubmit} aria-labelledby="ping-title" noValidate>
           <div className="field">
             <label htmlFor="uuid">Device UUID</label>
             <input

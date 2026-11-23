@@ -1,0 +1,40 @@
+.ping-screen {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 2rem 1rem;
+}
+.ping-screen:has([aria-expanded='true']) { align-items: start; }
+
+.panel {
+  width: min(100%, 31rem);
+  background: white;
+  border: 1px solid #ccd6da;
+  border-radius: 1.125rem;
+  box-shadow: 0 1rem 3rem -1.75rem #20384655;
+  overflow: hidden;
+}
+
+.panel-header, .ping-form { padding: clamp(1.5rem, 5vw, 2.5rem); }
+.panel-header { color: #fff; background: #162e41; }
+.panel-header h1 {
+  font-size: clamp(2rem, 5vw, 2.5rem);
+  line-height: 1.16;
+  font-weight: 620;
+  letter-spacing: -0.04em;
+}
+.panel-header p { margin-top: 0.6rem; color: #d3e1e6; }
+
+.ping-form { position: relative; display: grid; gap: 1.5rem; }
+.field { display: grid; gap: 0.5rem; }
+
+.message { border-radius: 0.5rem; padding: 0.75rem 1rem; }
+.success { color: #075048; background: #e2f3ed; }
+.success a {
+  display: inline-block;
+  margin-top: 0.375rem;
+  color: inherit;
+  font-weight: 600;
+  text-underline-offset: 0.15em;
+}
+.error { color: #8c272e; background: #fbecee; }
