@@ -74,7 +74,7 @@ Po príprave podľa README MUST mať vývojár k dispozícii skúšobný Sensor 
 #### Scenario: Výber priamo vo formulári
 
 - **WHEN** používateľ pri poli UUID otvorí výber zariadení a vyberie výsledok z `GET /api/devices/search`
-- **THEN** textové pole sa vyplní jeho UUID. Až **Send** odošle toto UUID a zadané percento na `POST /api/ping`.
+- **THEN** výber odovzdá formuláru UUID a textové pole sa ním vyplní. Až **Send** odošle toto UUID a zadané percento na `POST /api/ping`.
 
 #### Scenario: Prázdna alebo nedostupná databáza zariadení
 
@@ -94,3 +94,12 @@ Výber MUST vyhľadávať na serveri podľa časti názvu alebo UUID. `GET /api/
 
 - **WHEN** používateľ otvorí vyhľadávanie, vyberá výsledok klávesnicou alebo zatvorí výber klávesom Escape
 - **THEN** fokus začína vo vyhľadávaní, po výbere sa presunie na batériu a pri zrušení na otváracie tlačidlo. Výber sám neodošle ping. Na úzkej obrazovke sú výsledky a ovládanie dostupné bez horizontálneho posúvania.
+
+### Requirement: Rozdelenie zodpovedností v aplikácii
+
+Backend MUST oddeliť spracovanie HTTP požiadaviek v controlleroch, pravidlá registrácie v službe a prístup k uloženým zariadeniam v repository. Registráciu, zoznam a detail zariadení prezentujú existujúce API Resources. Frontend MUST organizovať formulár pingu a vyhľadávanie zariadení podľa funkcie. Každá funkcia má svoj API modul a svoje komponentové testy.
+
+#### Scenario: Registrácia pri súbežných požiadavkách
+
+- **WHEN** dve požiadavky prejdú validáciou s rovnakým UUID a prvá registrácia sa uloží
+- **THEN** registračná služba vyhodnotí konflikt pri zápise druhej registrácie. API vráti rovnakú chybu poľa `uuid` ako pri registrácii už známeho UUID a zachová prvé zariadenie.

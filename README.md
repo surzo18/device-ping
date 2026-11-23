@@ -21,7 +21,7 @@ php artisan migrate --seed
 php artisan serve --host=127.0.0.1 --port=8000
 ```
 
-Migrácia s voľbou `--seed` pripraví ukážkové zariadenie **Sensor 01** s UUID `550e8400-e29b-41d4-a716-446655440000`. Ak už máš databázu z predošlej inštalácie, po `composer install` ju v `backend/` doplníš príkazom `php artisan db:seed`. Opakované spustenie zachová existujúce zariadenie aj jeho pingy.
+Migrácia s voľbou `--seed` pripraví ukážkové zariadenie **Sensor 01** s UUID `550e8400-e29b-41d4-a716-446655440000`. Do existujúcej databázy ho doplníš príkazom `php artisan db:seed`. Opakované spustenie zachová názov zariadenia aj jeho pingy.
 
 Ak chceš použiť PostgreSQL, vytvor prázdnu databázu, zapni rozšírenie PHP `pdo_pgsql` a v `.env` pred migráciou nastav `DB_CONNECTION=pgsql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` a `DB_PASSWORD`.
 
@@ -39,7 +39,7 @@ Vite sprístupní formulár na porte `5173` a požiadavky na `/api` prepošle na
 
 #### Ako si overiť jeden ping
 
-1. Pri poli **Device UUID** klikni na **Choose a registered device**. Zadaj časť názvu alebo UUID a vyber **Sensor 01**. Formulár doplní jeho UUID a presunie kurzor na batériu. Známe UUID môžeš aj priamo vložiť do poľa.
+1. Pri poli **Device UUID** klikni na **Choose a registered device**. Zadaj časť názvu alebo UUID a vyber **Sensor 01**. Formulár doplní jeho UUID a presunie ťa do poľa pre batériu. Známe UUID môžeš aj priamo vložiť do poľa.
 2. Do **Battery level (%)** zadaj `85` a klikni na **Send**. Po uložení sa zobrazí **Data sent successfully**.
 3. Klikni na **View saved device**. V novej karte sa otvorí odpoveď API. Skontroluj `last_battery_percent` s hodnotou `85` a `last_ping` s časom prijatia v UTC.
 4. Vráť sa k formuláru a pošli `0`. V detaile uvidíš nulu. Ak zadáš `101`, formulár ukáže chybu a ďalší ping neodošle.
@@ -92,6 +92,26 @@ Pred prvým pingom majú `last_ping` a `last_battery_percent` hodnotu `null`. Č
 
 Vyhľadávanie vracia najnovšie zaregistrované zariadenia ako prvé. Pre ďalšiu stranu pošli rovnaké `q` a hodnotu `next_cursor` ako parameter `cursor`. Hodnota `null` označuje poslednú stranu. Laravel si z databázy vyžiada najviac 11 záznamov, aby zistil, či má ponúknuť ďalšiu stranu. Pri hľadaní uprostred názvu alebo UUID môže databáza prejsť viac riadkov.
 
+## Ako je usporiadaný kód
+
+### Laravel
+
+Pri `POST /api/devices` overí `StoreDeviceRequest` vstup. `DeviceController` zavolá registračnú službu `RegisterDevice`, ktorá použije `DeviceRepository` na uloženie zariadenia. Ak dve platné požiadavky naraz registrujú rovnaké UUID, databáza zachová prvú registráciu a druhá dostane chybu poľa `uuid`. `CreatedDeviceResource` určuje polia úspešnej odpovede.
+
+| Adresár v `backend/app/` | Čo v ňom nájdeš |
+| --- | --- |
+| `Http/Requests`, `Http/Controllers`, `Http/Resources` | Validáciu vstupu, obsluhu endpointov a verejný tvar JSON odpovedí. |
+| [Services](backend/app/Services) | Pravidlá registrácie vrátane riešenia konfliktu UUID pri zápise. |
+| [Repositories](backend/app/Repositories) | Ukladanie pingov, čítanie zariadení aj stránkované vyhľadávanie cez Eloquent. |
+| [Models](backend/app/Models) | Vzťah zariadenia k pingom a pravidlo výberu posledného pingu. |
+
+### React
+
+`frontend/src/main.tsx` vykreslí formulár. Kód pod `frontend/src/features/` je rozdelený podľa toho, čo používateľ robí.
+
+- `pings/` obsahuje formulár, odoslanie na `POST /api/ping`, zobrazenie priebehu a výsledku aj testy odosielania. [Súbory formulára](frontend/src/features/pings)
+- `devices/` obsahuje výber registrovaného zariadenia, klienta pre `GET /api/devices/search` a testy výberu. Hook `useDeviceSearch` spravuje text hľadania, kurzory a rušenie starších požiadaviek. Po výbere komponent odovzdá formuláru UUID cez `onChoose`. [Súbory výberu zariadení](frontend/src/features/devices)
+
 ## Testy a zostavenie
 
 Každú skupinu príkazov spusti z koreňa repozitára. Laravel Feature testy používajú samostatnú databázu SQLite v pamäti.
@@ -108,5 +128,3 @@ npm run build
 ```
 
 GitHub spúšťa obe testovacie sady aj produkčné zostavenie frontendu pri zmene vetvy `main` a pri pull requestoch. [Výsledky v GitHub Actions](https://github.com/surzo18/device-ping/actions/workflows/ci.yml)
-
-Na PostgreSQL 18.7 prebehli migrácie, registrácia a kontrola posledného pingu po odoslaní hodnôt 100 % a 0 %. Na PostgreSQL 17.12 prešli aj testy stránkovania a vyhľadávania vrátane slovenských názvov s diakritikou.
