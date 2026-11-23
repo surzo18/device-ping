@@ -35,7 +35,7 @@ export function PingForm() {
     setSubmission({ state: 'sending' });
     try {
       await sendPing({ uuid, battery_percent: battery });
-      setSubmission({ state: 'success' });
+      setSubmission({ state: 'success', uuid });
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Could not send the ping. Try again.';
       setSubmission({ state: 'error', message });

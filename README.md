@@ -6,7 +6,7 @@ Obe zadania používajú iný tvar požiadavky na uloženie pingu. Zariadenie m�
 
 ## Lokálne spustenie
 
-Odporúčané prostredie je PHP 8.2+ s rozšírením `pdo_sqlite`, Composer 2 a Node.js 22 LTS od verzie 22.12 s npm. Predvolená databáza SQLite sa ukladá do súboru. Na API a frontend použi dva terminály.
+Odporúčané prostredie je PHP 8.2+, Composer 2.2+ a Node.js 22 LTS od verzie 22.12 s npm. Na lokálnu databázu potrebuješ `pdo_sqlite`, na spustenie aplikácie a testov aj rozšírenia `mbstring`, DOM, XML a XMLWriter. Predvolená databáza SQLite sa ukladá do súboru. Na API a frontend použi dva terminály.
 
 ### 1. Priprav a spusti API
 
@@ -46,9 +46,17 @@ npm ci
 npm run dev
 ```
 
-Zadaj UUID z registrácie a celé percento batérie od 0 do 100. Po kliknutí na **Send** sa počas odosielania tlačidlo zablokuje. Keď API ping uloží, uvidíš **Data sent successfully**. Vite preposiela požiadavky na `/api` na `http://127.0.0.1:8000`. [Otvoriť lokálny formulár](http://127.0.0.1:5173)
+Vite sprístupní formulár na porte `5173` a požiadavky na `/api` prepošle na `http://127.0.0.1:8000`. [Otvoriť lokálny formulár](http://127.0.0.1:5173)
 
-Uloženú hodnotu a čas posledného pingu skontroluješ aj priamo v API.
+#### Ako si overiť jeden ping
+
+1. Do **Device UUID** vlož `550e8400-e29b-41d4-a716-446655440000`, do **Battery level (%)** zadaj `85` a klikni na **Send**. Počas odosielania je tlačidlo zablokované. Po uložení sa zobrazí **Data sent successfully**.
+2. Klikni na **View saved device**. V novej karte sa otvorí odpoveď API. Skontroluj `last_battery_percent` s hodnotou `85` a `last_ping` s časom prijatia v UTC.
+3. Vráť sa k formuláru a pošli `0`. V detaile uvidíš nulu. Ak zadáš `101`, formulár ukáže chybu a ďalší ping neodošle.
+
+<img src="docs/ping-form.png" width="390" alt="Formulár po uložení 85 % s potvrdením a odkazom na detail zariadenia">
+
+Rovnaký detail si môžeš vyžiadať aj z terminálu.
 
 ```sh
 curl -sS http://127.0.0.1:8000/api/devices/550e8400-e29b-41d4-a716-446655440000
@@ -80,3 +88,7 @@ cd frontend
 npm test
 npm run build
 ```
+
+GitHub spúšťa obe testovacie sady aj produkčné zostavenie frontendu pri zmene vetvy `main` a pri pull requestoch. [Výsledky v GitHub Actions](https://github.com/surzo18/device-ping/actions/workflows/ci.yml)
+
+Pri overení na PostgreSQL 18.7 prebehli migrácie aj registrácia zariadenia. Po odoslaní pingov s batériou 100 % a 0 % vrátili detail aj zoznam zariadení poslednú hodnotu 0 %.

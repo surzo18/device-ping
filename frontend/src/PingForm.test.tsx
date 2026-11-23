@@ -58,6 +58,20 @@ describe('ping form', () => {
     });
   });
 
+  it('links to the saved UUID after success and clears the link when the form changes', async () => {
+    fetchMock.mockResolvedValue(Response.json({ status: 'ok' }));
+    render(<PingForm />);
+    fillForm(` ${uuid} `, '42');
+    expect(screen.queryByRole('link')).toBeNull();
+
+    submit();
+    const link = await screen.findByRole('link', { name: 'View saved device' });
+    expect(link.getAttribute('href')).toBe(`/api/devices/${uuid}`);
+
+    fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '41' } });
+    expect(screen.queryByRole('link')).toBeNull();
+  });
+
   it('blocks repeat submissions while a request is pending', async () => {
     let finish!: (response: Response) => void;
     fetchMock.mockReturnValue(new Promise(resolve => { finish = resolve; }));
@@ -65,6 +79,7 @@ describe('ping form', () => {
     fillForm(uuid, '42');
     submit();
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Sending…' }).disabled).toBe(true);
+    expect(screen.queryByRole('link')).toBeNull();
     fireEvent.submit(screen.getByRole('form'));
     expect(fetchMock).toHaveBeenCalledTimes(1);
     finish(Response.json({ status: 'ok' }));
@@ -79,6 +94,7 @@ describe('ping form', () => {
     fillForm(uuid, '12');
     submit();
     expect((await screen.findByRole('alert')).textContent).toContain('Device not found');
+    expect(screen.queryByRole('link')).toBeNull();
     expect(screen.getByRole<HTMLInputElement>('spinbutton').value).toBe('12');
     submit();
     await screen.findByText('Data sent successfully');

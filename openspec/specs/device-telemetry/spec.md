@@ -47,3 +47,17 @@ README MUST uvádzať inštaláciu závislostí, prípravu `.env` a databázy, m
 
 - **WHEN** vývojár spustí oba servery podľa README a zaregistruje zariadenie
 - **THEN** dokáže odoslať ping cez React a vidí výsledok v Laravel API. Laravel Feature testy pokrývajú aspoň registráciu, uloženie pingu, validáciu a detail. Frontend sa dá otestovať a zostaviť pre produkciu.
+
+### Requirement: Overenie výsledku po odoslaní
+
+Formulár MUST po úspešnom odoslaní umožniť otvoriť detail práve použitého zariadenia. Repozitár MUST automaticky overovať testy a zostavenie pri zmenách.
+
+#### Scenario: Kontrola uloženej hodnoty
+
+- **WHEN** API prijme ping a používateľ otvorí odkaz pri potvrdení
+- **THEN** uvidí detail odoslaného UUID s hodnotou `last_battery_percent` a časom `last_ping`. Po úprave vstupu alebo chybe sa odkaz z predchádzajúceho potvrdenia nezobrazuje.
+
+#### Scenario: Overenie zmien v repozitári
+
+- **WHEN** vývojár aktualizuje `main` alebo otvorí pull request
+- **THEN** GitHub spustí Laravel Feature testy a nezávisle aj testy a produkčné zostavenie frontendu podľa zamknutých verzií závislostí.
