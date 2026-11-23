@@ -1,0 +1,96 @@
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+}
+
+:root {
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  line-height: 1.5;
+  color: #172f41;
+  background: #edf2f3;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input { font: inherit; }
+h1, p { margin: 0; }
+
+main {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 2rem 1rem;
+}
+
+.panel {
+  width: min(100%, 31rem);
+  background: white;
+  border: 1px solid #ccd6da;
+  border-radius: 1.125rem;
+  box-shadow: 0 1rem 3rem -1.75rem #20384655;
+  overflow: hidden;
+}
+
+.panel-header, form { padding: clamp(1.5rem, 5vw, 2.5rem); }
+.panel-header { color: #fff; background: #162e41; }
+.panel-header h1 {
+  font-size: clamp(2rem, 5vw, 2.5rem);
+  line-height: 1.16;
+  font-weight: 620;
+  letter-spacing: -0.04em;
+}
+.panel-header p { margin-top: 0.6rem; color: #d3e1e6; }
+
+form { position: relative; display: grid; gap: 1.5rem; }
+.field { display: grid; gap: 0.5rem; }
+label { font-size: 0.9375rem; font-weight: 600; }
+
+input, button {
+  width: 100%;
+  min-width: 0;
+  min-height: 3rem;
+  border-radius: 0.5rem;
+}
+
+input {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #8497a0;
+  color: #172f41;
+  background: #fff;
+  font-variant-numeric: tabular-nums;
+}
+input::placeholder { color: #657781; }
+input[aria-invalid='true'] { border-color: #ab3336; }
+.hint, .field-error { font-size: 0.875rem; }
+.hint { color: #4f6570; }
+.field-error { color: #942d32; }
+
+button {
+  padding: 0.7rem 1rem;
+  border: 0;
+  background: #086760;
+  color: #fff;
+  font-weight: 650;
+  cursor: pointer;
+}
+button:hover:enabled { background: #05534e; }
+button:disabled { background: #406a69; cursor: progress; }
+:is(input, button):focus-visible { outline: 3px solid #117d95; outline-offset: 3px; }
+
+.message { border-radius: 0.5rem; padding: 0.75rem 1rem; }
+.success { color: #075048; background: #e2f3ed; }
+.error { color: #8c272e; background: #fbecee; }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
