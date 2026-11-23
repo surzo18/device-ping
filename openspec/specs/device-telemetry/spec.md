@@ -45,7 +45,7 @@ README MUST uvádzať inštaláciu závislostí, prípravu `.env` a databázy, m
 
 #### Scenario: Overenie po inštalácii
 
-- **WHEN** vývojár spustí oba servery podľa README a zaregistruje zariadenie
+- **WHEN** vývojár pripraví databázu podľa README a spustí oba servery
 - **THEN** dokáže odoslať ping cez React a vidí výsledok v Laravel API. Laravel Feature testy pokrývajú aspoň registráciu, uloženie pingu, validáciu a detail. Frontend sa dá otestovať a zostaviť pre produkciu.
 
 ### Requirement: Overenie výsledku po odoslaní
@@ -61,3 +61,22 @@ Formulár MUST po úspešnom odoslaní umožniť otvoriť detail práve použit�
 
 - **WHEN** vývojár aktualizuje `main` alebo otvorí pull request
 - **THEN** GitHub spustí Laravel Feature testy a nezávisle aj testy a produkčné zostavenie frontendu podľa zamknutých verzií závislostí.
+
+### Requirement: Výber registrovaného zariadenia
+
+Po príprave podľa README MUST mať vývojár k dispozícii skúšobný Sensor 01 s UUID `550e8400-e29b-41d4-a716-446655440000`. Formulár MUST ponúknuť výber skutočných zariadení z Laravel API aj zadanie známeho UUID cez pôvodné textové pole.
+
+#### Scenario: Prvé aj opakované spustenie
+
+- **WHEN** vývojár spustí `php artisan migrate --seed` a neskôr zopakuje `php artisan db:seed`
+- **THEN** v databáze je práve jedno skúšobné zariadenie s daným UUID. Jeho prípadný upravený názov a existujúce pingy zostanú zachované.
+
+#### Scenario: Výber priamo vo formulári
+
+- **WHEN** používateľ pri poli UUID otvorí výber zariadení a vyberie zariadenie z `GET /api/devices`
+- **THEN** textové pole sa vyplní jeho UUID. Až **Send** odošle toto UUID a zadané percento na `POST /api/ping`.
+
+#### Scenario: Prázdna alebo nedostupná databáza zariadení
+
+- **WHEN** API vráti prázdne pole alebo sa zoznam nepodarí načítať
+- **THEN** používateľ dostane primeranú pomoc s prípravou zariadenia alebo s opakovaním načítania. Stále môže zadať známe UUID ručne.

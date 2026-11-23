@@ -25,6 +25,10 @@ function submit() {
   fireEvent.click(screen.getByRole('button', { name: 'Send' }));
 }
 
+function openDevicePicker() {
+  fireEvent.click(screen.getByRole('button', { name: 'Choose a registered device' }));
+}
+
 describe('ping form', () => {
   it('requires both fields and focuses the first invalid input', () => {
     render(<PingForm />);
@@ -79,6 +83,7 @@ describe('ping form', () => {
     fillForm(uuid, '42');
     submit();
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Sending…' }).disabled).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Choose a registered device' }).disabled).toBe(true);
     expect(screen.queryByRole('link')).toBeNull();
     fireEvent.submit(screen.getByRole('form'));
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -118,5 +123,58 @@ describe('ping form', () => {
     submit();
     expect((await screen.findByRole('alert')).textContent).toContain('Could not reach the server');
     expect(screen.queryByText('Data sent successfully')).toBeNull();
+  });
+
+  it('fills the chosen server-provided UUID and sends it only on submit', async () => {
+    const meter = { uuid: 'fe4adcca-c467-422b-96b0-fb939cfc7bda', name: 'Meter 09' };
+    fetchMock.mockResolvedValueOnce(Response.json([{ uuid, name: 'Sensor 01' }, meter]));
+    fetchMock.mockResolvedValueOnce(Response.json({ status: 'ok' }));
+    fetchMock.mockResolvedValueOnce(Response.json([{ uuid, name: 'Renamed sensor' }]));
+    render(<PingForm />);
+    fillForm(uuid, '0');
+    openDevicePicker();
+
+    const option = await screen.findByRole('button', { name: `Meter 09 ${meter.uuid}` });
+    expect(screen.getByLabelText<HTMLInputElement>('Device UUID').value).toBe(uuid);
+    expect(fetchMock).toHaveBeenCalledWith('/api/devices', { headers: { Accept: 'application/json' } });
+    fireEvent.click(option);
+    expect(screen.getByLabelText<HTMLInputElement>('Device UUID').value).toBe(meter.uuid);
+    expect(document.activeElement).toBe(screen.getByRole('spinbutton'));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    submit();
+    await screen.findByText('Data sent successfully');
+    expect(fetchMock).toHaveBeenLastCalledWith('/api/ping', expect.objectContaining({
+      method: 'POST', body: JSON.stringify({ uuid: meter.uuid, battery_percent: 0 }),
+    }));
+    openDevicePicker();
+    await screen.findByRole('button', { name: /Renamed sensor/ });
+    expect(screen.queryByRole('button', { name: /Meter 09/ })).toBeNull();
+  });
+
+  it('explains how to seed an empty device list and can reload it', async () => {
+    fetchMock.mockResolvedValueOnce(Response.json([]));
+    fetchMock.mockResolvedValueOnce(Response.json([{ uuid, name: 'New sensor' }]));
+    render(<PingForm />);
+    openDevicePicker();
+    await screen.findByText('php artisan db:seed');
+    expect(screen.getByLabelText<HTMLInputElement>('Device UUID').value).toBe('');
+    openDevicePicker();
+    await screen.findByRole('button', { name: /New sensor/ });
+  });
+
+  it('can retry a failed lookup and still send a manually entered UUID', async () => {
+    fetchMock.mockRejectedValueOnce(new TypeError('Network offline'));
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 503 }));
+    fetchMock.mockResolvedValueOnce(Response.json({ status: 'ok' }));
+    render(<PingForm />);
+    openDevicePicker();
+    expect((await screen.findByRole('alert')).textContent).toContain('Could not load devices');
+    openDevicePicker();
+    expect((await screen.findByRole('alert')).textContent).toContain('retry');
+    fillForm(uuid, '42');
+    submit();
+    await screen.findByText('Data sent successfully');
+    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 });

@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { sendPing } from './api';
 import { FormMessage, type Submission } from './FormMessage';
+import { RegisteredDevicePicker } from './RegisteredDevicePicker';
 
 export function PingForm() {
   const [fields, setFields] = useState({ uuid: '', battery_percent: '' });
@@ -64,6 +65,10 @@ export function PingForm() {
               aria-invalid={uuidInvalid} aria-describedby={uuidInvalid ? 'uuid-error' : undefined}
             />
             {uuidInvalid && <p className="field-error" id="uuid-error" role="alert">Enter the device UUID.</p>}
+            <RegisteredDevicePicker disabled={sending} onChoose={value => {
+              updateField('uuid', value);
+              batteryInput.current?.focus();
+            }} />
           </div>
 
           <div className="field">

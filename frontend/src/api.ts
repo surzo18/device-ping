@@ -3,6 +3,24 @@ export interface DevicePing {
   battery_percent: number;
 }
 
+export interface RegisteredDevice {
+  uuid: string;
+  name: string;
+}
+
+export async function getRegisteredDevices(): Promise<RegisteredDevice[]> {
+  const response = await fetch('/api/devices', { headers: { Accept: 'application/json' } });
+  if (!response.ok) throw new Error('Could not load registered devices.');
+
+  const devices = await response.json();
+  if (!Array.isArray(devices) || !devices.every(device =>
+    typeof device?.uuid === 'string' && typeof device?.name === 'string',
+  )) {
+    throw new Error('Invalid device list.');
+  }
+  return devices;
+}
+
 export async function sendPing(ping: DevicePing): Promise<void> {
   let response: Response;
   try {
