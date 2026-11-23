@@ -73,10 +73,24 @@ Po príprave podľa README MUST mať vývojár k dispozícii skúšobný Sensor 
 
 #### Scenario: Výber priamo vo formulári
 
-- **WHEN** používateľ pri poli UUID otvorí výber zariadení a vyberie zariadenie z `GET /api/devices`
+- **WHEN** používateľ pri poli UUID otvorí výber zariadení a vyberie výsledok z `GET /api/devices/search`
 - **THEN** textové pole sa vyplní jeho UUID. Až **Send** odošle toto UUID a zadané percento na `POST /api/ping`.
 
 #### Scenario: Prázdna alebo nedostupná databáza zariadení
 
 - **WHEN** API vráti prázdne pole alebo sa zoznam nepodarí načítať
 - **THEN** používateľ dostane primeranú pomoc s prípravou zariadenia alebo s opakovaním načítania. Stále môže zadať známe UUID ručne.
+
+### Requirement: Vyhľadávanie vo veľkom zozname
+
+Výber MUST vyhľadávať na serveri podľa časti názvu alebo UUID. `GET /api/devices/search` prijíma voliteľný text `q` a kurzor `cursor`. Jedna odpoveď má tvar `{"devices":[{"uuid":"…","name":"…"}],"next_cursor":null}` a obsahuje najviac desať zariadení, od najnovšie zaregistrovaného. Ďalšia strana sa identifikuje reťazcovým kurzorom. Verejný `GET /api/devices` poskytuje pôvodný zoznam s posledným stavom batérie.
+
+#### Scenario: Hľadanie a stránkovanie
+
+- **WHEN** používateľ otvorí výber, píše názov alebo časť UUID a prechádza medzi stranami
+- **THEN** formulár zobrazí jednu stranu výsledkov pre aktuálny text. Pri zmene textu sa vráti na prvú stranu. Oneskorená odpoveď na starší text neprepíše novšie výsledky. Prázdny výsledok ponúkne úpravu hľadania.
+
+#### Scenario: Ovládanie na mobile a klávesnicou
+
+- **WHEN** používateľ otvorí vyhľadávanie, vyberá výsledok klávesnicou alebo zatvorí výber klávesom Escape
+- **THEN** fokus začína vo vyhľadávaní, po výbere sa presunie na batériu a pri zrušení na otváracie tlačidlo. Výber sám neodošle ping. Na úzkej obrazovke sú výsledky a ovládanie dostupné bez horizontálneho posúvania.
