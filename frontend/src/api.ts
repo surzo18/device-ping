@@ -8,17 +8,27 @@ export interface RegisteredDevice {
   name: string;
 }
 
-export async function getRegisteredDevices(): Promise<RegisteredDevice[]> {
-  const response = await fetch('/api/devices', { headers: { Accept: 'application/json' } });
+export interface DeviceSearchPage {
+  devices: RegisteredDevice[];
+  next_cursor: string | null;
+}
+
+export async function searchDevices(query: string, cursor: string | undefined, signal: AbortSignal): Promise<DeviceSearchPage> {
+  const params = new URLSearchParams();
+  const term = query.trim();
+  if (term) params.set('q', term);
+  if (cursor) params.set('cursor', cursor);
+  const url = '/api/devices/search' + (params.size ? `?${params}` : '');
+  const response = await fetch(url, { headers: { Accept: 'application/json' }, signal });
   if (!response.ok) throw new Error('Could not load registered devices.');
 
-  const devices = await response.json();
+  const { devices, next_cursor } = (await response.json()) ?? {};
   if (!Array.isArray(devices) || !devices.every(device =>
     typeof device?.uuid === 'string' && typeof device?.name === 'string',
-  )) {
-    throw new Error('Invalid device list.');
+  ) || (next_cursor !== null && typeof next_cursor !== 'string')) {
+    throw new Error('Invalid device search response.');
   }
-  return devices;
+  return { devices, next_cursor };
 }
 
 export async function sendPing(ping: DevicePing): Promise<void> {

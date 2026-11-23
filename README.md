@@ -1,6 +1,6 @@
 # Device Ping
 
-Malá aplikácia na zber údajov o batérii zariadení. Laravel v `backend/` registruje zariadenia podľa UUID, ukladá ich pingy a sprístupňuje posledný známy stav. Pri otvorení výberu zariadenia načíta React vo `frontend/` zoznam z `GET /api/devices`. Po kliknutí na **Send** odošle UUID a percento batérie na `POST /api/ping`.
+Malá aplikácia na zber údajov o batérii zariadení. Laravel v `backend/` registruje zariadenia podľa UUID, ukladá ich pingy a sprístupňuje posledný známy stav. React vo `frontend/` vyhľadáva zariadenia cez `GET /api/devices/search`. Po kliknutí na **Send** odošle vybrané UUID a percento batérie na `POST /api/ping`.
 
 Obe zadania používajú iný tvar požiadavky na uloženie pingu. Zariadenie môže poslať UUID v ceste na `/api/devices/{uuid}/ping`, formulár ho posiela v tele na `/api/ping`. Oba endpointy zapisujú do tej istej histórie.
 
@@ -39,18 +39,30 @@ Vite sprístupní formulár na porte `5173` a požiadavky na `/api` prepošle na
 
 #### Ako si overiť jeden ping
 
-1. Pri poli **Device UUID** klikni na **Choose a registered device** a vyber **Sensor 01**. Formulár doplní jeho UUID z databázy. Známe UUID môžeš aj priamo vložiť do poľa.
+1. Pri poli **Device UUID** klikni na **Choose a registered device**. Zadaj časť názvu alebo UUID a vyber **Sensor 01**. Formulár doplní jeho UUID a presunie kurzor na batériu. Známe UUID môžeš aj priamo vložiť do poľa.
 2. Do **Battery level (%)** zadaj `85` a klikni na **Send**. Po uložení sa zobrazí **Data sent successfully**.
 3. Klikni na **View saved device**. V novej karte sa otvorí odpoveď API. Skontroluj `last_battery_percent` s hodnotou `85` a `last_ping` s časom prijatia v UTC.
 4. Vráť sa k formuláru a pošli `0`. V detaile uvidíš nulu. Ak zadáš `101`, formulár ukáže chybu a ďalší ping neodošle.
-
-<img src="docs/ping-form.png" width="390" alt="Otvorený výber zariadenia Sensor 01 s jeho UUID načítaným z Laravel API">
 
 Rovnaký detail si môžeš vyžiadať aj z terminálu.
 
 ```sh
 curl -sS http://127.0.0.1:8000/api/devices/550e8400-e29b-41d4-a716-446655440000
 ```
+
+### Vyskúšaj vyhľadávanie a stránky výsledkov
+
+V `backend/` môžeš pridať 30 ukážkových zariadení jedným príkazom.
+
+```sh
+php artisan db:seed --class=DeviceSearchDemoSeeder
+```
+
+Vo formulári otvor **Choose a registered device** a napíš `Warehouse`. Nájdeš 12 teplomerov. Na prvej strane je desať, ďalšie dva zobrazí **Next**. **Previous** ťa vráti späť. Skús tiež vyhľadať `b239-000000000101`, čo je koniec UUID teplomera 101.
+
+Z vyhľadávacieho poľa prejdeš šípkou nadol na výsledky, klávesom **Enter** vyberieš zariadenie a klávesom **Esc** zavrieš výber.
+
+<img src="docs/ping-form.png" width="390" alt="Vyhľadávanie skladových teplomerov podľa názvu s UUID zariadení a ovládaním stránok">
 
 ### Ako získa UUID ďalšie zariadenie
 
@@ -74,8 +86,11 @@ Po odpovedi `201` sa **Sensor 02** objaví pri ďalšom načítaní zoznamu vo f
 | `POST /api/ping` | `uuid`, `battery_percent` | `200` s `{"status":"ok"}` |
 | `GET /api/devices/{uuid}` | UUID v ceste | `200` s `uuid`, `name`, `last_ping`, `last_battery_percent` |
 | `GET /api/devices` | – | `200` s poľom zariadení obsahujúcich `uuid`, `name`, `last_battery_percent` |
+| `GET /api/devices/search` | Voliteľné `q` a `cursor` | `200` s poľom `devices` (najviac 10 dvojíc `uuid`, `name`) a `next_cursor` |
 
 Pred prvým pingom majú `last_ping` a `last_battery_percent` hodnotu `null`. Čas je v UTC. Neznáme zariadenie pri čítaní detailu alebo ukladaní pingu vráti `404`. Pri neplatných vstupných údajoch API vráti `422` s chybami podľa polí. API je prístupné bez prihlásenia.
+
+Vyhľadávanie vracia najnovšie zaregistrované zariadenia ako prvé. Pre ďalšiu stranu pošli rovnaké `q` a hodnotu `next_cursor` ako parameter `cursor`. Hodnota `null` označuje poslednú stranu. Laravel si z databázy vyžiada najviac 11 záznamov, aby zistil, či má ponúknuť ďalšiu stranu. Pri hľadaní uprostred názvu alebo UUID môže databáza prejsť viac riadkov.
 
 ## Testy a zostavenie
 
@@ -94,4 +109,4 @@ npm run build
 
 GitHub spúšťa obe testovacie sady aj produkčné zostavenie frontendu pri zmene vetvy `main` a pri pull requestoch. [Výsledky v GitHub Actions](https://github.com/surzo18/device-ping/actions/workflows/ci.yml)
 
-Pri overení na PostgreSQL 18.7 prebehli migrácie aj registrácia zariadenia. Po odoslaní pingov s batériou 100 % a 0 % vrátili detail aj zoznam zariadení poslednú hodnotu 0 %.
+Na PostgreSQL 18.7 prebehli migrácie, registrácia a kontrola posledného pingu po odoslaní hodnôt 100 % a 0 %. Na PostgreSQL 17.12 prešli aj testy stránkovania a vyhľadávania vrátane slovenských názvov s diakritikou.

@@ -21,6 +21,11 @@ export function PingForm() {
     setSubmission({ state: 'idle' });
   }
 
+  function chooseDevice(uuid: string) {
+    updateField('uuid', uuid);
+    batteryInput.current?.focus();
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (sending) return;
@@ -65,10 +70,7 @@ export function PingForm() {
               aria-invalid={uuidInvalid} aria-describedby={uuidInvalid ? 'uuid-error' : undefined}
             />
             {uuidInvalid && <p className="field-error" id="uuid-error" role="alert">Enter the device UUID.</p>}
-            <RegisteredDevicePicker disabled={sending} onChoose={value => {
-              updateField('uuid', value);
-              batteryInput.current?.focus();
-            }} />
+            <RegisteredDevicePicker key={sending ? 'sending' : 'editing'} disabled={sending} onChoose={chooseDevice} />
           </div>
 
           <div className="field">
