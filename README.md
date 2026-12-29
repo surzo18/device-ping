@@ -1,5 +1,9 @@
 # Device Ping
 
+**[Try the interactive demo](https://surzo18.github.io/device-ping/)**
+
+The preview uses the same React form with 24 synthetic sensors. Pick Sensor 01 and submit two readings to compare them. Refresh to clear the data. Build it locally with `npm run build:demo` in `frontend/`.
+
 **English** · [Slovenčina](README.sk.md) · [CI results](https://github.com/surzo18/device-ping/actions/workflows/ci.yml)
 
 Find a device by name or UUID, send a battery reading and inspect the latest value. A React and TypeScript form and a Laravel REST API share one device history.

@@ -1,5 +1,9 @@
 # Device Ping
 
+**[Vyskúšať interaktívne demo](https://surzo18.github.io/device-ping/)**
+
+V pôvodnom formulári si vyber jeden z 24 fiktívnych senzorov a odošli dve merania. Po obnovení stránky sa údaje vymažú. Demo zostavíš v `frontend/` cez `npm run build:demo`.
+
 [English](README.md) · **Slovenčina**
 
 Malá aplikácia na zber údajov o batérii zariadení. Laravel v `backend/` registruje zariadenia podľa UUID, ukladá ich pingy a sprístupňuje posledný známy stav. React vo `frontend/` vyhľadáva zariadenia cez `GET /api/devices/search`. Po kliknutí na **Send** odošle vybrané UUID a percento batérie na `POST /api/ping`.

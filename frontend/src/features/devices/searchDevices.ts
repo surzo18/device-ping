@@ -1,3 +1,5 @@
+import { findSensors } from '../../demo';
+
 export interface RegisteredDevice {
   uuid: string;
   name: string;
@@ -9,6 +11,10 @@ export interface DeviceSearchPage {
 }
 
 export async function searchDevices(query: string, cursor: string | undefined, signal: AbortSignal): Promise<DeviceSearchPage> {
+  if (import.meta.env.MODE === 'demo') {
+    signal.throwIfAborted();
+    return findSensors(query, cursor);
+  }
   const params = new URLSearchParams();
   const term = query.trim();
   if (term) params.set('q', term);

@@ -1,9 +1,12 @@
+import { record } from '../../demo';
+
 interface DevicePing {
   uuid: string;
   battery_percent: number;
 }
 
 export async function sendPing(ping: DevicePing): Promise<void> {
+  if (import.meta.env.MODE === 'demo') return record(ping.uuid, ping.battery_percent);
   let response: Response;
   try {
     response = await fetch('/api/ping', {

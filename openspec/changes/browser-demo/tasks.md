@@ -1,0 +1,2 @@
+- [x] Add an isolated demo adapter, search and submission tests
+- [x] Document the static build and configure a Pages deployment

@@ -57,7 +57,9 @@ export function PingForm() {
       <section className="panel" aria-labelledby="ping-title">
         <header className="panel-header">
           <h1 id="ping-title">Device ping</h1>
-          <p>Report the battery level of a registered device.</p>
+          <p>{import.meta.env.MODE === 'demo'
+            ? 'Interactive demo · Choose a sensor below. The last five readings stay in this tab until you refresh.'
+            : 'Report the battery level of a registered device.'}</p>
         </header>
 
         <form className="ping-form" onSubmit={handleSubmit} aria-labelledby="ping-title" noValidate>
