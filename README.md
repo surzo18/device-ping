@@ -1,5 +1,7 @@
 # Device Ping
 
+<p><img src="./docs/stack/typescript.svg" alt="TypeScript" height="32"> <img src="./docs/stack/react.svg" alt="React" height="32"> <img src="./docs/stack/laravel.svg" alt="Laravel" height="32"> <img src="./docs/stack/sqlite.svg" alt="SQLite" height="32"> <img src="./docs/stack/vitest.svg" alt="Vitest" height="32"></p>
+
 **[Try the interactive demo](https://surzo18.github.io/device-ping/)**
 
 The preview uses the same React form with 24 synthetic sensors. Pick Sensor 01 and submit two readings to compare them. Refresh to clear the data. Build it locally with `npm run build:demo` in `frontend/`.

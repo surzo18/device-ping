@@ -1,5 +1,7 @@
 # Device Ping
 
+<p><img src="./docs/stack/typescript.svg" alt="TypeScript" height="32"> <img src="./docs/stack/react.svg" alt="React" height="32"> <img src="./docs/stack/laravel.svg" alt="Laravel" height="32"> <img src="./docs/stack/sqlite.svg" alt="SQLite" height="32"> <img src="./docs/stack/vitest.svg" alt="Vitest" height="32"></p>
+
 **[Vyskúšať interaktívne demo](https://surzo18.github.io/device-ping/)**
 
 V pôvodnom formulári si vyber jeden z 24 fiktívnych senzorov a odošli dve merania. Po obnovení stránky sa údaje vymažú. Demo zostavíš v `frontend/` cez `npm run build:demo`.
