@@ -8,7 +8,11 @@ The preview uses the same React form with 24 synthetic sensors. Pick Sensor 01 a
 
 Find a device by name or UUID, send a battery reading and inspect the latest value. A React and TypeScript form and a Laravel REST API share one device history.
 
-<img src="docs/ping-form.png" width="360" alt="The device picker shows matching warehouse thermometers, UUIDs and pagination controls">
+| Find a sensor | Reject 101% | Send 85% |
+|:---:|:---:|:---:|
+| ![Select Sensor 01](docs/search.jpg) | ![Out-of-range reading blocked before submission](docs/invalid.jpg) | ![Successful submission with a link to the device](docs/sent.jpg) |
+
+Captured from the React app with sample API responses. [See a longer results list with pagination](docs/ping-form.png).
 
 ## A reading from form to database
 

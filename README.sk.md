@@ -10,6 +10,12 @@ Malá aplikácia na zber údajov o batérii zariadení. Laravel v `backend/` reg
 
 Zariadenie môže poslať UUID v ceste na `/api/devices/{uuid}/ping`, formulár ho posiela v tele na `/api/ping`. Oba endpointy zapisujú do tej istej histórie.
 
+| Výber zariadenia | Neplatných 101 % | Odoslaných 85 % |
+|:---:|:---:|:---:|
+| ![Vyhľadávanie](docs/search.jpg) | ![Neplatná hodnota](docs/invalid.jpg) | ![Potvrdenie](docs/sent.jpg) |
+
+Snímky pochádzajú z aplikácie React s ukážkovými odpoveďami API.
+
 ## Lokálne spustenie
 
 Odporúčané prostredie je PHP 8.2+, Composer 2.2+ a Node.js 22 LTS od verzie 22.12 s npm. Na lokálnu databázu potrebuješ `pdo_sqlite`, na spustenie aplikácie a testov aj rozšírenia `mbstring`, DOM, XML a XMLWriter. Predvolená databáza SQLite sa ukladá do súboru. Na API a frontend použi dva terminály.
